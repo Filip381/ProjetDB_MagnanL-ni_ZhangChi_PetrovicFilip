@@ -26,213 +26,128 @@ est calculé pour chaque événement.
 
 ## 2. Dictionnaire des données
 
-| Code | Signification | Type | Contrainte |
-|---|---|---|---|
-| id_participant | Identifiant du participant | Entier (auto) | Identifiant |
-| pseudo | Pseudo du participant | VARCHAR(30) | Unique, obligatoire |
-| email | Adresse e-mail | VARCHAR(100) | Unique, obligatoire |
-| hash_mdp | Empreinte du mot de passe (SHA-256 hex) | CHAR(64) | Obligatoire, taille fixe |
-| date_inscription_participant | Date d'inscription sur la plateforme | DATE | Obligatoire |
-| code_pays | Code ISO 3166-1 du pays | CHAR(2) | Identifiant |
-| nom_pays | Nom du pays | VARCHAR(60) | Unique |
-| id_equipe | Identifiant de l'équipe | Entier (auto) | Identifiant |
-| nom_equipe | Nom de l'équipe | VARCHAR(50) | Unique, obligatoire |
-| date_creation_equipe | Date de création de l'équipe | DATE | Obligatoire |
-| date_adhesion | Date à laquelle le joueur a rejoint son équipe | DATE | Obligatoire |
-| id_evenement | Identifiant de l'événement | Entier (auto) | Identifiant |
-| nom_evenement | Nom de l'événement | VARCHAR(100) | Obligatoire |
-| description_evenement | Description de l'événement | TEXT | |
-| date_heure_debut | Début de l'événement | DATETIME | Obligatoire |
-| date_heure_fin | Fin de l'événement | DATETIME | Obligatoire, > début |
-| date_inscription_evenement | Date d'inscription d'une équipe à un événement | DATETIME | Obligatoire |
-| date_disqualification | Date de la disqualification | DATETIME | Obligatoire |
-| motif_disqualification | Motif de la disqualification | VARCHAR(255) | Obligatoire |
-| id_epreuve | Identifiant de l'épreuve | Entier (auto) | Identifiant |
-| titre_epreuve | Titre de l'épreuve | VARCHAR(100) | Obligatoire |
-| enonce | Énoncé de l'épreuve | TEXT | Obligatoire |
-| difficulte | Niveau de difficulté | VARCHAR(10) | ∈ {facile, moyen, difficile} |
-| nb_points | Points rapportés par l'épreuve | Entier | > 0 |
-| hash_flag | Empreinte du flag attendu | CHAR(64) | Obligatoire |
-| nom_domaine | Nom du domaine (Web, Crypto…) | VARCHAR(50) | Identifiant |
-| id_indice | Identifiant de l'indice | Entier (auto) | Identifiant |
-| texte_indice | Texte de l'indice | TEXT | Obligatoire |
-| cout_points | Coût en points de l'indice | Entier | ≥ 0 |
-| date_deblocage | Date de déblocage d'un indice par une équipe | DATETIME | Obligatoire |
-| id_soumission | Identifiant de la soumission | Entier (auto) | Identifiant |
-| date_heure_soumission | Date et heure de la tentative | DATETIME | Obligatoire |
-| flag_propose | Flag soumis par le joueur | VARCHAR(255) | Obligatoire |
-| est_valide | Résultat de la tentative | BOOLEAN | Obligatoire |
-| id_fichier | Identifiant d'un fichier joint (bonus) | Entier (auto) | Identifiant |
-| nom_fichier | Nom du fichier joint | VARCHAR(255) | Obligatoire |
-| url_fichier | Emplacement du fichier | VARCHAR(255) | Obligatoire |
-| sha256_fichier | Empreinte SHA-256 du fichier | CHAR(64) | Obligatoire |
+Toutes les propriétés sont obligatoires, sauf `quittee_le`. Le pays est facultatif grâce à l'association RÉSIDER. Les identifiants techniques sont des entiers. Les longueurs proposées décrivent les domaines de valeurs et pourront être précisées en partie 2.
 
----
+| Entité ou association | Propriété | Domaine et règle |
+|---|---|---|
+| PARTICIPANT | `id_participant` | Entier, identifiant |
+| PARTICIPANT | `pseudo`, `email` | Textes courts, chacun unique sur la plateforme |
+| PARTICIPANT | `empreinte_mdp` | Chaîne fixe de 64 caractères contenant l'empreinte du mot de passe |
+| PARTICIPANT | `inscrit_le` | Date et heure de création du compte |
+| PAYS | `code_pays`, `nom_pays` | Code ISO à deux lettres (identifiant) et libellé |
+| ÉQUIPE | `id_equipe`, `nom_equipe`, `creee_le` | Identifiant, nom unique, date et heure de création |
+| ADHÉSION | `id_adhesion`, `rejointe_le`, `quittee_le` | Identifiant, début et fin de l'adhésion. Une fin absente indique une adhésion en cours |
+| ÉVÉNEMENT | `id_evenement`, `nom_evenement`, `description` | Identifiant, nom et texte de description |
+| ÉVÉNEMENT | `debute_le`, `finit_le` | Dates et heures. La fin suit le début |
+| INSCRIPTION | `id_inscription`, `inscrite_le` | Identifiant et date et heure d'inscription à l'événement. Unicité du couple équipe–événement |
+| DISQUALIFICATION | `id_disqualification`, `prononcee_le`, `motif` | Identifiant, date et heure de la sanction, motif |
+| ÉPREUVE | `id_epreuve`, `titre`, `enonce` | Identifiant, titre et texte de l'énoncé |
+| ÉPREUVE | `difficulte`, `points`, `empreinte_flag` | Facile, moyen ou difficile. Nombre entier de points positif. Empreinte du flag attendu sur 64 caractères |
+| DOMAINE | `nom_domaine` | Libellé unique du domaine. Identifiant |
+| INDICE | `id_indice`, `texte_indice`, `cout_points` | Identifiant, texte et coût entier en points, supérieur ou égal à zéro |
+| SOUMISSION | `id_soumission`, `soumise_le`, `flag_propose`, `est_valide` | Identifiant, date et heure de la tentative, valeur soumise, résultat valide ou invalide |
+| DÉBLOQUER | `debloque_le` | Date et heure du déblocage pour une inscription et un indice donnés |
 
 ## 3. Le MCD
 
-![MCD](mcd.png)
+[Modèle éditable dans Looping (`mcd.loo`)](mcd.loo)
 
-*(capture du MCD réalisé avec Looping, fichier source : `mcd.loo`)*
+![MCD Merise de la plateforme CTF, exporté depuis Looping](mcd.png)
 
-### Entités
+### Entités et identifiants
 
-| Entité | Identifiant | Attributs |
-|---|---|---|
-| PARTICIPANT | id_participant | pseudo, email, hash_mdp, date_inscription_participant |
-| JOUEUR | *(hérité)* | spécialisation de PARTICIPANT |
-| ORGANISATEUR | *(hérité)* | spécialisation de PARTICIPANT |
-| PAYS | code_pays | nom_pays |
-| EQUIPE | id_equipe | nom_equipe, date_creation_equipe |
-| EVENEMENT | id_evenement | nom_evenement, description_evenement, date_heure_debut, date_heure_fin |
-| INSCRIPTION | *relatif* (EQUIPE + EVENEMENT) | date_inscription_evenement |
-| DISQUALIFICATION | *relatif* (INSCRIPTION) | date_disqualification, motif_disqualification |
-| EPREUVE | id_epreuve | titre_epreuve, enonce, difficulte, nb_points, hash_flag |
-| DOMAINE | nom_domaine | — |
-| INDICE | id_indice | texte_indice, cout_points |
-| SOUMISSION | id_soumission | date_heure_soumission, flag_propose, est_valide |
-| FICHIER | id_fichier | nom_fichier, url_fichier, sha256_fichier |
+| Entité | Identifiant |
+|---|---|
+| PARTICIPANT | `id_participant` |
+| JOUEUR, ORGANISATEUR | `id_participant` hérité de PARTICIPANT |
+| PAYS | `code_pays` |
+| ÉQUIPE | `id_equipe` |
+| ADHÉSION | `id_adhesion` |
+| ÉVÉNEMENT | `id_evenement` |
+| INSCRIPTION | `id_inscription`, avec unicité du couple équipe–événement |
+| DISQUALIFICATION | `id_disqualification`, une au plus par inscription |
+| ÉPREUVE | `id_epreuve` |
+| DOMAINE | `nom_domaine` |
+| INDICE | `id_indice` |
+| SOUMISSION | `id_soumission` |
 
-**Héritage** : PARTICIPANT → JOUEUR / ORGANISATEUR, contrainte **XT (partition)** :
-un participant est forcément l'un des deux, et jamais les deux.
+La partition **XT** est totale et exclusive. Chaque PARTICIPANT est soit JOUEUR, soit ORGANISATEUR. Les deux spécialisations héritent de l'identifiant du participant.
 
-### Associations
+### Associations et cardinalités
 
-| Association | Entité A (card.) | Entité B (card.) | Attributs |
+| Association | Première entité | Deuxième entité | Propriété |
 |---|---|---|---|
 | RÉSIDER | PARTICIPANT (0,1) | PAYS (0,n) | |
-| APPARTENIR | JOUEUR (0,1) | EQUIPE (1,5) | date_adhesion |
-| DIRIGER *(capitaine)* | JOUEUR (0,1) | EQUIPE (1,1) | |
-| ORGANISER | ORGANISATEUR (0,n) | EVENEMENT (1,1) | |
-| CONCERNER_EQUIPE | EQUIPE (0,n) | INSCRIPTION (1,1) **R** | |
-| CONCERNER_EVENEMENT | EVENEMENT (0,n) | INSCRIPTION (1,1) **R** | |
-| SANCTIONNER | INSCRIPTION (0,1) | DISQUALIFICATION (1,1) **R** | |
+| FONDER | JOUEUR (0,n) | ÉQUIPE (1,1) | |
+| ADHÉRER | JOUEUR (0,n) | ADHÉSION (1,1) | |
+| REJOINDRE | ÉQUIPE (1,n) | ADHÉSION (1,1) | |
+| ORGANISER | ORGANISATEUR (0,n) | ÉVÉNEMENT (1,1) | |
+| INSCRIRE | ÉQUIPE (0,n) | INSCRIPTION (1,1) | |
+| CONCERNER | ÉVÉNEMENT (0,n) | INSCRIPTION (1,1) | |
+| SANCTIONNER | INSCRIPTION (0,1) | DISQUALIFICATION (1,1) | |
 | PRONONCER | ORGANISATEUR (0,n) | DISQUALIFICATION (1,1) | |
-| PROPOSER | EVENEMENT (1,n) | EPREUVE (1,1) | |
-| CONCEVOIR | ORGANISATEUR (0,n) | EPREUVE (1,1) | |
-| RELEVER_DE | EPREUVE (1,1) | DOMAINE (0,n) | |
-| AIDER | EPREUVE (0,n) | INDICE (1,1) | |
-| DÉBLOQUER | EQUIPE (0,n) | INDICE (0,n) | date_deblocage |
-| SOUMETTRE | JOUEUR (0,n) | SOUMISSION (1,1) | |
-| CIBLER | EPREUVE (0,n) | SOUMISSION (1,1) | |
-| COMPTER_POUR | EQUIPE (0,n) | SOUMISSION (1,1) | |
-| JOINDRE | EPREUVE (0,n) | FICHIER (1,1) | |
-
-**R** = identification relative : l'entité est identifiée par l'identifiant de l'entité dont elle dépend.
-
----
+| PROPOSER | ÉVÉNEMENT (1,n) | ÉPREUVE (1,1) | |
+| CONCEVOIR | ORGANISATEUR (0,n) | ÉPREUVE (1,1) | |
+| RELEVER_DE | ÉPREUVE (1,1) | DOMAINE (0,n) | |
+| AIDER | ÉPREUVE (0,n) | INDICE (1,1) | |
+| DÉBLOQUER | INSCRIPTION (0,n) | INDICE (0,n) | `debloque_le` |
+| EFFECTUER | ADHÉSION (0,n) | SOUMISSION (1,1) | |
+| CIBLER | ÉPREUVE (0,n) | SOUMISSION (1,1) | |
 
 ## 4. Choix de modélisation
 
-### 4.1 Joueur / organisateur : un héritage plutôt qu'un attribut `role`
-Un attribut `role` aurait suffi à stocker l'information, mais il n'empêche pas un organisateur
-d'être capitaine d'une équipe, ni un joueur de créer un événement. **L'héritage permet de relier
-chaque association au bon sous-type** : seul un JOUEUR peut APPARTENIR à une équipe ou SOUMETTRE
-un flag, et seul un ORGANISATEUR peut ORGANISER, CONCEVOIR ou PRONONCER une disqualification.
-La contrainte XT garantit qu'un participant a exactement un rôle.
+### 4.1 Joueur et organisateur
 
-### 4.2 Le capitaine : une association distincte de l'appartenance
-Le capitaine est un membre particulier. On aurait pu ajouter un booléen `est_capitaine` sur
-APPARTENIR, mais rien n'empêcherait alors une équipe d'avoir 0 ou 3 capitaines. **Une association
-DIRIGER de cardinalité (1,1) côté EQUIPE garantit structurellement un seul capitaine par équipe.**
-Le fait que le capitaine soit membre de son équipe reste une contrainte à vérifier (voir §5).
+L'héritage permet de relier chaque association au bon sous-type. Seul un JOUEUR peut fonder une équipe ou y adhérer. Seul un ORGANISATEUR peut créer un événement, concevoir une épreuve ou prononcer une disqualification. La partition XT garantit exactement un rôle par participant.
 
-### 4.3 L'inscription : une entité plutôt qu'une association porteuse
-L'inscription aurait pu être une association EQUIPE (0,n) — EVENEMENT (0,n) portant la date.
-Mais la disqualification ne concerne **qu'une équipe inscrite** à un événement donné, et elle a
-ses propres données (date, motif, organisateur). En faire une association ternaire
-ORGANISATEUR–EQUIPE–EVENEMENT poserait problème : sa clé inclurait l'organisateur, ce qui
-autoriserait deux disqualifications pour le même couple (équipe, événement).
-**Transformer l'inscription en entité permet de lui rattacher directement la disqualification**,
-avec une cardinalité (0,1) qui garantit au plus une disqualification par inscription, et rend
-structurellement impossible la disqualification d'une équipe non inscrite.
-Grâce à l'identification relative, la clé d'INSCRIPTION reste le couple (id_equipe, id_evenement) :
-une équipe ne peut pas s'inscrire deux fois au même événement.
+### 4.2 Équipe, capitaine et historique
 
-### 4.4 La disqualification : une entité plutôt que des attributs facultatifs
-On aurait pu ajouter `date_disqualification` et `motif` à INSCRIPTION, mais ils seraient vides
-pour la grande majorité des équipes (valeurs NULL) et il faudrait aussi y mettre l'organisateur.
-**Une entité séparée évite les attributs facultatifs** et regroupe toutes les informations de la
-sanction, y compris l'organisateur qui la prononce.
+FONDER identifie le joueur qui crée l'équipe et devient son capitaine. Le sujet ne décrit pas de transfert du capitanat. Le modèle garde donc le fondateur comme capitaine de l'équipe et impose son adhésion active. Le modèle autorise un joueur à avoir fondé plusieurs équipes au fil du temps. Les règles sur les adhésions actives empêchent qu'il soit membre de deux équipes en même temps.
 
-### 4.5 La soumission est reliée à l'équipe, pas seulement au joueur
-L'équipe d'un joueur peut se déduire de APPARTENIR, mais **cette association ne donne que l'équipe
-actuelle**. Si un joueur change d'équipe après un événement, ses anciennes soumissions seraient
-attribuées à sa nouvelle équipe et fausseraient l'historique des classements. **Relier la
-soumission à l'équipe pour laquelle elle compte fige cette information au moment de la
-tentative.** Ce n'est donc pas une redondance : la donnée ne peut pas être retrouvée autrement.
+Une ADHÉSION relie un joueur à une équipe pour une période. Une association avec une seule date aurait perdu l'historique lorsqu'un joueur change d'équipe ou revient dans une ancienne équipe. Les cardinalités de l'ADHÉSION décrivent l'historique. La limite de cinq concerne les adhésions actives à un instant donné.
 
-### 4.6 Le score et le classement ne sont pas stockés
-Le score d'une équipe se calcule entièrement à partir des données présentes : épreuves
-validées (soumissions `est_valide = vrai`, chaque épreuve comptée **une seule fois** par équipe)
-moins le coût des indices débloqués. Le classement se déduit du score et, en cas d'égalité,
-de la date à laquelle le score final a été atteint. **Stocker le score créerait une donnée
-calculée**, qui risquerait de devenir incohérente avec les soumissions et violerait la 3FN.
-Il sera obtenu par une requête (ou une vue) en partie 2.
+### 4.3 Inscription et disqualification
 
-### 4.7 Domaine : une entité plutôt qu'un attribut texte
-Les domaines sont identifiés par un nom unique et partagés entre de nombreuses épreuves.
-**Une entité DOMAINE évite les variantes d'écriture** (« Crypto », « Cryptographie », « crypto »)
-et permet de lister les domaines même quand aucune épreuve n'y est encore rattachée.
+Faire de l'inscription une entité permet de lui rattacher la disqualification et les déblocages d'indices. L'unicité équipe–événement préserve la règle d'une seule inscription par couple. La cardinalité (0,1) de SANCTIONNER garantit au plus une disqualification par inscription.
 
-### 4.8 Difficulté : un attribut contrôlé plutôt qu'une entité
-À l'inverse, la difficulté n'a que trois valeurs fixes, sans autre information associée.
-**Un attribut avec un domaine de valeurs (CHECK en SQL) suffit** et évite une jointure inutile.
+La disqualification a ses propres données, avec une date, un motif et l'organisateur qui la prononce. Une inscription sans sanction reste possible. L'inscription est conservée pour l'historique et l'équipe est exclue du classement concerné.
 
-### 4.9 Le déblocage d'indice est rattaché à l'équipe
-C'est l'équipe, et non le joueur, qui débloque un indice et perd des points. L'événement n'a pas
-besoin d'être stocké : il se retrouve via INDICE → EPREUVE → EVENEMENT. Le stocker serait une
-dépendance transitive.
+### 4.4 Soumissions, indices et domaines
 
-### 4.10 Mots de passe et flags hachés
-`hash_mdp` et `hash_flag` sont des CHAR(64), soit la taille fixe d'une empreinte SHA-256 en
-hexadécimal, comme demandé par le sujet. Le flag proposé est conservé tel que soumis pour
-garder une trace des tentatives (analyse de triche, statistiques).
+La soumission pointe vers l'adhésion effective au moment de la tentative. On retrouve ainsi le joueur et son équipe même après un changement d'équipe. Une épreuve peut recevoir plusieurs tentatives du même joueur, car chaque tentative possède son propre identifiant.
 
----
+Le déblocage est rattaché à l'inscription de l'équipe. On peut ainsi vérifier que l'indice appartient à l'événement de l'inscription. Le couple inscription–indice identifie un déblocage et empêche de facturer deux fois le même indice.
+
+Une entité DOMAINE permet de partager des libellés uniques entre épreuves. La difficulté possède seulement trois valeurs prévues par le sujet et reste un attribut à valeurs contrôlées. Les flags attendus et les mots de passe sont représentés par leurs empreintes. Le flag proposé est conservé comme le demande le sujet.
+
+### 4.5 Score et classement
+
+Pour une inscription, on additionne les points des épreuves de l'événement ayant au moins une soumission valide de l'équipe. Pour chaque épreuve, seule la première validation rapporte des points. On soustrait ensuite le coût de chaque indice débloqué par cette inscription. Les équipes disqualifiées sont exclues du classement, qui est trié par score décroissant.
+
+Pour départager deux équipes à score égal, on rejoue les gains et les coûts dans l'ordre des dates et heures. La première date à laquelle le cumul atteint le score final sert de départage. Le score initial vaut zéro au début de la participation à l'événement. Des changements au même instant sont additionnés ensemble. Si la date de départage est aussi identique, le sujet ne précise pas de critère supplémentaire. Le score et le rang restent calculés à partir des données du modèle.
 
 ## 5. Contraintes non représentables dans le MCD
 
-Ces règles métier ne peuvent pas être exprimées par des cardinalités. Elles seront mises en place
-en partie 2 (contraintes CHECK, UNIQUE, déclencheurs ou requêtes).
-
-| # | Contrainte |
+| Règle | Vérification métier |
 |---|---|
-| C1 | Le capitaine d'une équipe (DIRIGER) doit être membre de cette équipe (APPARTENIR). |
-| C2 | Une équipe compte au maximum 5 membres (le (1,5) n'est pas traduisible directement en SQL). |
-| C3 | `date_heure_fin` > `date_heure_debut` pour un événement. |
-| C4 | Une soumission doit avoir lieu entre le début et la fin de l'événement de l'épreuve. |
-| C5 | L'équipe de la soumission (COMPTER_POUR) doit être l'équipe du joueur au moment de la soumission, et doit être inscrite à l'événement de l'épreuve. |
-| C6 | Une équipe ne peut débloquer un indice que pour une épreuve d'un événement auquel elle est inscrite. |
-| C7 | Une épreuve n'est comptée qu'une fois dans le score d'une équipe (calcul avec `DISTINCT`). |
-| C8 | Une équipe disqualifiée n'apparaît pas dans le classement de l'événement concerné. |
-| C9 | `nb_points` > 0, `cout_points` ≥ 0, `difficulte` ∈ {facile, moyen, difficile}. |
-| C10 | La disqualification doit être prononcée par un organisateur (garanti par l'héritage). |
-
----
+| C1. Unicité | Pseudo et courriel sont uniques individuellement. Le nom de l'équipe et le couple équipe–événement sont également uniques. |
+| C2. Périodes d'adhésion | Une fin renseignée est postérieure au début. Les périodes d'un même joueur ne se chevauchent pas. Une période inclut son début et exclut sa fin. |
+| C3. Taille et capitaine | À partir de sa création, une équipe compte de 1 à 5 membres actifs. Le fondateur fait partie de ces membres et son adhésion commence à la création. |
+| C4. Dates d'événement | La fin de l'événement est postérieure à son début. |
+| C5. Soumission autorisée | La tentative a lieu pendant l'événement et pendant l'adhésion référencée. L'équipe de cette adhésion est déjà inscrite à l'événement de l'épreuve. |
+| C6. Déblocage autorisé | L'épreuve de l'indice relève de l'événement de l'inscription. Le déblocage est compté une seule fois pour le couple inscription–indice. |
+| C7. Sanction | La date de disqualification est au moins égale à la date d'inscription. L'équipe sanctionnée est exclue du classement de cet événement. |
+| C8. Valeurs | Les points d'une épreuve sont positifs, le coût d'un indice est positif ou nul et la difficulté a une des trois valeurs du sujet. |
+| C9. Classement | Une première validation par épreuve rapporte ses points. Chaque déblocage retire son coût. Le départage utilise l'ordre décrit en section 4.5. |
 
 ## 6. Justification de la 3FN
 
-- **1FN** : tous les attributs sont atomiques (pas de liste de membres, de domaines ou d'indices
-  dans un attribut) et chaque entité possède un identifiant.
-- **2FN** : les entités avec un identifiant composé (INSCRIPTION, DISQUALIFICATION, ainsi que
-  l'association DÉBLOQUER) n'ont que des attributs qui dépendent de **la totalité** de la clé :
-  `date_inscription_evenement` dépend du couple (équipe, événement), pas de l'équipe seule ;
-  `date_deblocage` dépend du couple (équipe, indice).
-- **3FN** : aucun attribut non clé ne dépend d'un autre attribut non clé.
-  - le nom du pays est isolé dans PAYS (sinon `nom_pays` dépendrait de `code_pays` dans PARTICIPANT) ;
-  - l'événement d'un indice ou d'une soumission n'est pas répété : il se retrouve par l'épreuve ;
-  - aucune donnée calculée n'est stockée (score, classement, nombre de membres, nombre de
-    tentatives).
-
----
+- **1FN**. Chaque propriété est atomique. Par exemple, les membres d'une équipe et les indices d'une épreuve sont représentés par des associations.
+- **2FN**. Les propriétés dépendent de la totalité d'une clé. Dans DÉBLOQUER, la date dépend du couple inscription–indice. Pour INSCRIPTION, la date dépend de l'inscription, donc de son identifiant ou du couple candidat équipe–événement.
+- **3FN**. Aucun attribut non-clé ne détermine un autre attribut non-clé de la même entité. Le nom du pays dépend de son code dans PAYS. Une soumission retrouve le joueur et l'équipe par son ADHÉSION, et l'événement par son ÉPREUVE. Les identifiants correspondants ne sont pas répétés dans SOUMISSION. Le texte et le coût d'un indice dépendent de l'indice. DÉBLOQUER conserve uniquement la date propre à son couple.
 
 ## 7. Améliorations proposées (bonus)
 
-| Amélioration | Intérêt |
-|---|---|
-| Entité **PAYS** (code ISO + nom) | Évite les fautes de saisie, permet des statistiques par pays. |
-| **date_creation_equipe** | Historique des équipes. |
-| Entité **FICHIER** liée à EPREUVE | Les épreuves de CTF fournissent souvent des fichiers (binaire, capture réseau, image). L'empreinte SHA-256 permet aux joueurs de vérifier leur intégrité. |
-| Soumission rattachée à l'équipe | Conserve un historique fiable des classements même si un joueur change d'équipe (voir §4.5). |
-| Disqualification en entité | Trace l'organisateur à l'origine de la sanction (audit). |
+- Le référentiel PAYS permet d'utiliser des libellés cohérents et de produire des statistiques par pays quand l'information a été renseignée.
+- L'historique des adhésions conserve l'équipe d'origine d'une soumission, y compris si un joueur revient dans une équipe qu'il avait quittée.
+- La date de création d'une équipe et l'identité de l'organisateur d'une sanction facilitent le suivi des événements.
