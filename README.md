@@ -145,9 +145,3 @@ Pour départager deux équipes à score égal, on rejoue les gains et les coûts
 - **1FN**. Chaque propriété est atomique. Par exemple, les membres d'une équipe et les indices d'une épreuve sont représentés par des associations.
 - **2FN**. Les propriétés dépendent de la totalité d'une clé. Dans DÉBLOQUER, la date dépend du couple inscription–indice. Pour INSCRIPTION, la date dépend de l'inscription, donc de son identifiant ou du couple candidat équipe–événement.
 - **3FN**. Aucun attribut non-clé ne détermine un autre attribut non-clé de la même entité. Le nom du pays dépend de son code dans PAYS. Une soumission retrouve le joueur et l'équipe par son ADHÉSION, et l'événement par son ÉPREUVE. Les identifiants correspondants ne sont pas répétés dans SOUMISSION. Le texte et le coût d'un indice dépendent de l'indice. DÉBLOQUER conserve uniquement la date propre à son couple.
-
-## 7. Améliorations proposées (bonus)
-
-- Le référentiel PAYS permet d'utiliser des libellés cohérents et de produire des statistiques par pays quand l'information a été renseignée.
-- L'historique des adhésions conserve l'équipe d'origine d'une soumission, y compris si un joueur revient dans une équipe qu'il avait quittée.
-- La date de création d'une équipe et l'identité de l'organisateur d'une sanction facilitent le suivi des événements.
